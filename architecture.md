@@ -53,12 +53,23 @@ The previous clusters failed by running out of memory. Here every layer is stand
    page cache is 1.5–1.65 GB per node, close to the 1606 MB in k3s's own resource profiling. Check it after a k3s
    minor upgrade: `kubectl get --raw /api/v1/nodes/<node>/proxy/stats/summary`, system container `kubelet` (that is
    the whole k3s process). The scheduler and the pods' cgroup (`kubepods`) see only what is left: about 2 GB a node.
+   k3s is the biggest consumer of memory in the cluster (1.5–1.7 GiB a node, peaks to ~2 GiB: about half the RAM).
+   It runs with `GOGC=50` (`/etc/default/k3s`): Go's default lets its heap grow to twice the live heap (~500 MiB)
+   before each collection, 50 to 1.5 times, for more frequent GC. cloud-init writes the file only on a rebuild; on a
+   running node write it and `systemctl restart k3s`, one node at a time (pods keep running). The reserve above is
+   not lowered by this on its own: measure k3s's peak after a few days and size `kubeReserved` from that.
 2. **zram swap** (half the RAM, zstd) with kubelet's `LimitedSwap`.
 3. **VPA** keeps every workload's requests at what it really uses, and never touches limits. Mode `Recreate`: the
    updater recreates a pod whose request has drifted from the recommendation (outside the recommended range at once;
    otherwise after 12 h when it is 10 % off), and the new pod gets the current recommendation. A single-replica pod
    restarts for that, about a minute (`--min-replicas=1`; the default 2 never touched them, and most of ours have one
-   replica). Not in place: kubelet refuses in-place resize for containers with swap. Not `Initial` (requests only at pod
+   replica). At most one eviction every 5 minutes (`--eviction-rate-limit`): without a limit the updater once
+   evicted 22 pods in 4 minutes, their startups peaked together and pods whose new request fit no node stayed
+   Pending. VPA does not check that an evicted pod fits somewhere (its known limitations); the priority tiers
+   decide who waits. Headscale is `Initial` (each new pod restores from B2, see `services/headscale.md`). The
+   descheduler in `kube-system`, where Goldilocks does not run, has its own VPA (`configs/descheduler-vpa.yaml`); the
+   rest of `kube-system` (CoreDNS, metrics-server) keeps k3s's requests. Not in place: kubelet refuses in-place
+   resize for containers with swap. Not `Initial` (requests only at pod
    creation): requests went stale, the scheduler counted ~1.5 GiB more than pods used, and a pod pinned to its node
    stayed Pending. Memory requests follow each pod's typical daily peak (`--target-memory-percentile=0.5`, VPA's default
    is the 90th): pods peak at different times, and the sum of every pod's worst peak does not fit the nodes even though
