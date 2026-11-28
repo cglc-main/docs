@@ -5,7 +5,7 @@ One chart, victoria-metrics-k8s-stack (`infra/clusters/prod/monitoring/`), all t
 
 | | Where |
 |---|---|
-| Grafana | `grafana.int.bulbashenko.com` (SSO; `infra-admins` are admins). Break-glass: user `_admin` at `/login?disableAutoLogin`, Secret `grafana-admin`. |
+| Grafana | `grafana.int.bulbashenko.com` (SSO; `infra-admins` are admins). Break-glass: user `_admin` at `/login?disableAutoLogin`, Secret `grafana-admin`. Only the Prometheus (VictoriaMetrics) and Alertmanager datasources are loaded: Grafana 13 runs each bundled datasource as its own process, so the others are listed in `disable_plugins`, and the catalog apps are off (`preinstall_disabled`). A new datasource type: remove it from that list first. |
 | Our dashboards | **Health** (is anything broken; every tile green at 0) and **Resources** (memory, CPU, disk) in Grafana; JSON in `infra/clusters/prod/monitoring/dashboards/` |
 | Logs (VictoriaLogs, 14 days) | `logs.int.bulbashenko.com` (UI at `/select/vmui`) |
 | Requests and VPA recommendations | `goldilocks.int.bulbashenko.com` |
