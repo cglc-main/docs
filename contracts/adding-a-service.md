@@ -56,6 +56,7 @@ person into a local account.
 1. **A directory** `clusters/prod/apps/<name>/` with its namespace and the component `components/defaults` (VPA sets
    its requests from real usage; LimitRange). List it in `clusters/prod/apps/kustomization.yaml`.
 2. **Priority:** `tier-1` if visitors or mail depend on it, nothing (tier-2) otherwise, `tier-3` for monitoring.
+   Not a system class (`system-*`): kubelet gives its pods no swap (architecture.md, "Memory").
 3. **State never on a node.** A database: a role and a database in `infrastructure/configs/postgres/` (one line each)
    and the component `components/internal-ca`. Files: a Storage Box sub-account over SMB (see
    `apps/nextcloud/namespace/storage.yaml`). A SQLite database: Litestream to R2 (see `apps/headscale/`).
