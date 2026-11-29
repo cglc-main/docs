@@ -17,13 +17,13 @@ vlsingle: `tier-2`).
   pings healthchecks.io every minute; when the pings stop, healthchecks.io tells Telegram (the dead man's switch).
 - **R2's free tier** (10 GB-month of storage, 1 million Class A and 10 million Class B operations a month) has no cap
   of Cloudflare's; the cap is the R2 guard ([operations/r2-guard.md](../operations/r2-guard.md)). These alerts come
-  earlier. `cloudflare-exporter` (`monitoring/cloudflare-exporter/`; user token `cglc-r2-metrics`, Account Analytics Read and
-  Account Settings Read: exporter 0.2.3 exits on an account token)
-  reads Cloudflare's analytics every minute. `R2StorageNearFreeTier` fires above 8 GB for an hour;
-  `R2ClassAOperationsOverFreeTier` / `R2ClassBOperationsOverFreeTier` when one day (UTC) uses more than a 31st of the
-  month's operations; `R2UsageUnknown` when the exporter reports nothing for an hour; `R2GuardNotRunning` /
-  `R2GuardFailing` when the guard has not run for 30 minutes or throws. Not covered: an exporter that keeps reporting
-  the last value it read (its errors are only in its logs).
+  earlier. `cloudflare-exporter` (`monitoring/cloudflare-exporter/`; user token `cglc-r2-metrics`, Account Analytics
+  Read and Account Settings Read: exporter 0.2.3 exits on an account token) reads Cloudflare's analytics every minute.
+  `R2StorageNearFreeTier` fires above 8 GB for an hour; `R2ClassAOperationsOverFreeTier` /
+  `R2ClassBOperationsOverFreeTier` when one day (UTC) uses more than a 31st of the month's operations;
+  `R2UsageUnknown` when the exporter reports nothing for an hour; `R2GuardNotRunning` / `R2GuardFailing` when the
+  guard has not run for 30 minutes or throws. Not covered: an exporter that keeps reporting the last value it read
+  (its errors are only in its logs).
 - **Logs for an agent or a terminal:** VictoriaLogs' CLI `vlogscli -datasource.url=https://logs.int.bulbashenko.com/select/logsql/query`
   from a device in the mesh (forward-auth needs a browser session; on a node use the Service
   `vlsingle-vm.monitoring:9428` directly). LogsQL, e.g. `_time:1h kubernetes.pod_namespace:auth error`.
