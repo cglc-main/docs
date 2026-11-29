@@ -26,12 +26,13 @@ points here).
 | [services/stalwart.md](services/stalwart.md) | [operations/restore.md](operations/restore.md) — Postgres, Headscale, files, mail, etcd |
 | [services/nextcloud.md](services/nextcloud.md) | [operations/secrets.md](operations/secrets.md) — editing and rotating secrets |
 | [services/monitoring.md](services/monitoring.md) | [operations/storage-box.md](operations/storage-box.md) |
+| | [operations/r2-guard.md](operations/r2-guard.md) — the cap on R2's bill; switching R2 off |
 
 ## Repositories
 
 | Repository | What it holds |
 |---|---|
-| [infra](https://github.com/cglc-main/infra) | OpenTofu (`tofu/`, `hosts/`) and Flux (`clusters/prod/`, `components/`) |
+| [infra](https://github.com/cglc-main/infra) | OpenTofu (`tofu/`, `hosts/`), Flux (`clusters/prod/`, `components/`) and the R2 guard (`cloudflare/r2-guard/`) |
 | [.github](https://github.com/cglc-main/.github) | Renovate policy, reusable workflows (release, PR titles), the Renovate runner |
 | [auth](https://github.com/cglc-main/auth) | Single sign-on (Ory) |
 | [bulbashenko.com](https://github.com/cglc-main/bulbashenko.com) | The site |

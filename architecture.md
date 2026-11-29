@@ -11,8 +11,8 @@ flowchart TB
       apps --> pg[(Postgres pg<br/>2 instances)]
       mon[VictoriaMetrics · VictoriaLogs · Grafana]
     end
-    pg -->|WAL, nightly base backups| b2[(Backblaze B2)]
-    headscale_db[Headscale SQLite] -->|Litestream| b2
+    pg -->|WAL, nightly base backups| r2[(Cloudflare R2)]
+    headscale_db[Headscale SQLite] -->|Litestream| r2
     apps -->|SMB 3| sb[(Storage Box 1 TB<br/>Nextcloud files · mail)]
     mesh[Tailnet devices] -->|*.int.bulbashenko.com| traefik
 ```
@@ -35,11 +35,11 @@ No service keeps state on a node: a lost node loses nothing, and every pod can s
 
 | Data | Where | Protection |
 |---|---|---|
-| Postgres (auth, site, Nextcloud, Stalwart metadata) | CloudNativePG `pg`, two instances on two nodes, synchronous while both run | WAL + nightly base backups in B2, 14 days, point-in-time recovery |
+| Postgres (auth, site, Nextcloud, Stalwart metadata) | CloudNativePG `pg`, two instances on two nodes, synchronous while both run | WAL + nightly base backups in R2, 14 days, point-in-time recovery |
 | Nextcloud files, its `config.php` | Storage Box sub-account `nextcloud` (SMB 3, encrypted) | Storage Box snapshots |
 | Mail bodies | Storage Box sub-account `stalwart` | Storage Box snapshots |
-| Headscale | SQLite in an emptyDir, streamed by Litestream | B2 (continuous), restored on every start |
-| Cluster state | etcd on the three nodes | Snapshots to B2 every 6 hours |
+| Headscale | SQLite in an emptyDir, streamed by Litestream | R2 (continuous), restored on every start |
+| Cluster state | etcd on the three nodes | Snapshots to R2 every 6 hours |
 | Metrics and logs | VictoriaMetrics, VictoriaLogs on a node's disk (`local-path`) | None: history only, 14 days |
 | Everything else | Git (this org), secrets encrypted with SOPS | GitHub |
 
@@ -66,8 +66,7 @@ The previous clusters failed by running out of memory. Here every layer is stand
    replica). At most one eviction every 5 minutes (`--eviction-rate-limit`): without a limit the updater once
    evicted 22 pods in 4 minutes, their startups peaked together and pods whose new request fit no node stayed
    Pending. VPA does not check that an evicted pod fits somewhere (its known limitations); the priority tiers
-   decide who waits. Headscale is `Initial` (each new pod restores from B2, see `services/headscale.md`). The
-   descheduler in `kube-system`, where Goldilocks does not run, has its own VPA (`configs/descheduler-vpa.yaml`); the
+   decide who waits. The descheduler in `kube-system`, where Goldilocks does not run, has its own VPA (`configs/descheduler-vpa.yaml`); the
    rest of `kube-system` (CoreDNS, metrics-server) keeps k3s's requests. Not in place: kubelet refuses in-place
    resize for containers with swap. Not `Initial` (requests only at pod
    creation): requests went stale, the scheduler counted ~1.5 GiB more than pods used, and a pod pinned to its node
@@ -109,5 +108,5 @@ means etcd has no quorum and the cluster waits for one to return: that is the li
 | Maintenance | kured and system-upgrade-controller, one node at a time, with PodDisruptionBudgets | nothing to do |
 
 Outside dependencies: Cloudflare (DNS), the Storage Box (Nextcloud's and the site's files, mail bodies: while it
-is unreachable, pages render without media and incoming mail waits at the senders), B2 (backups and Litestream:
+is unreachable, pages render without media and incoming mail waits at the senders), R2 (backups and Litestream:
 while it is unreachable everything runs and catches up later).
