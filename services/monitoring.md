@@ -7,7 +7,7 @@ vlsingle: `tier-2`).
 | | Where |
 |---|---|
 | Grafana | `grafana.int.bulbashenko.com` (SSO; `infra-admins` are admins). Break-glass: user `_admin` at `/login?disableAutoLogin`, Secret `grafana-admin`. Only the Prometheus (VictoriaMetrics) and Alertmanager datasources are loaded: Grafana 13 runs each bundled datasource as its own process, so the others are listed in `disable_plugins`, and the catalog apps are off (`preinstall_disabled`). A new datasource type: remove it from that list first. The datasources are read once at start by an init container (an init container's request does not add to the pod's, ~96 MiB less room): a changed datasource needs `kubectl -n monitoring rollout restart deploy/vm-grafana`. Dashboards are still picked up live. |
-| Our dashboards | **Health** (is anything broken; every tile green at 0) and **Resources** (memory, CPU, disk) in Grafana; JSON in `infra/clusters/prod/monitoring/dashboards/` |
+| Our dashboards | **Health** (is anything broken; every tile green at 0) and **Resources** (memory, swap, CPU, disk) in Grafana; JSON in `infra/clusters/prod/monitoring/dashboards/` |
 | Logs (VictoriaLogs, 14 days) | `logs.int.bulbashenko.com` (UI at `/select/vmui`) |
 | Requests and VPA recommendations | `goldilocks.int.bulbashenko.com` |
 | Flux | `flux.int.bulbashenko.com` |

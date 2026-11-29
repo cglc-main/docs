@@ -66,7 +66,8 @@ The previous clusters failed by running out of memory. Here every layer is stand
    get none. That is why our own components use `tier-0` instead of the system classes and every pod has requests.
    Flux keeps `system-cluster-critical` (its controllers start before Flux applies the classes), and so does what k3s
    ships (CoreDNS, metrics-server). k3s itself barely swaps (Go's GC touches its whole live heap; etcd must not wait
-   on swap).
+   on swap). Grafana's **Resources** dashboard shows who is in swap, each pod's swap and its allowance, and the swap
+   traffic: steady swap-in means the node is short of RAM.
 3. **VPA** keeps every workload's requests at what it really uses, and never touches limits. Mode `Recreate`: the
    updater recreates a pod whose request has drifted from the recommendation (outside the recommended range at once;
    otherwise after 12 h when it is 10 % off), and the new pod gets the current recommendation. A single-replica pod
