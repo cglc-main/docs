@@ -14,7 +14,8 @@ Short records of why things are the way they are. A new decision gets a line her
 | Stalwart: metadata in Postgres, mail on the Storage Box | The pod moves freely; mail bodies cost nothing extra and stay out of R2. |
 | Stalwart manages its own mail DNS records and certificate | DKIM rotation, MTA-STS, TLS-RPT and ACME built in. Records that depend on the network (A, MX, SPF, DMARC, CAA) stay in tofu. |
 | Nextcloud's code from the image on every start | No volume on a node and no PHP over the network; `config.php` and files are on the Storage Box. |
-| Backups and Litestream on Cloudflare R2, not Backblaze B2 | B2's free transaction caps are daily and stop every client of the account until midnight (Headscale's restore failed on 2026-11-28); R2's free tier is monthly, with free egress, and an alert before it ends. R2 has no hard cap, so the alerts are the protection. |
+| Backups and Litestream on Cloudflare R2, not Backblaze B2 | B2's free transaction caps are daily and stop every client of the account until midnight (Headscale's restore failed on 2026-11-28); R2's free tier is monthly, with free egress. |
+| Our own cap on R2 (the Worker `cglc-r2-guard`) | Cloudflare has no spending limit and the budget is zero. A disabled token stops every billed request (401 is free); nothing ready-made does it, so ~100 lines of our own code. Outside the cluster and CI: it holds a token that can disable tokens, and works while the cluster is down. |
 | CloudNativePG with the Barman Cloud plugin | The built-in object-store backup is removed from CloudNativePG 1.32. |
 | Release tags + Renovate instead of commit pins | Readable versions and changelogs; Renovate pins them like any dependency, no own pin tooling. |
 | Big changes as stacked PRs, hotfixes alone | A stack merges at once: one release per feature; a fix ships on its own. |

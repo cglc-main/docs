@@ -15,13 +15,14 @@ vlsingle: `tier-2`).
 
 - **Alert rules** are the standard kube-prometheus ones, and the group `r2` (in `release/stack.yaml`). `Watchdog`
   pings healthchecks.io every minute; when the pings stop, healthchecks.io tells Telegram (the dead man's switch).
-- **R2's free tier** (10 GB-month of storage, 1 million Class A and 10 million Class B operations a month) has no cap:
-  above it Cloudflare bills the card on the account. `cloudflare-exporter` (`monitoring/cloudflare-exporter/`, token
-  `cglc-r2-metrics`, Account Analytics Read) reads R2's analytics every 5 minutes. `R2StorageNearFreeTier` fires
-  above 8 GB for an hour; `R2ClassAOperationsOverFreeTier` / `R2ClassBOperationsOverFreeTier` when one day (UTC) uses
-  more than a 31st of the month's operations; `R2UsageUnknown` when the exporter reports nothing for an hour. Not
-  covered: an exporter that keeps reporting the last value it read (its errors are only in its logs), and the bill
-  itself; Cloudflare's own budget alert (Billing → Billable Usage, email) is the backstop for that.
+- **R2's free tier** (10 GB-month of storage, 1 million Class A and 10 million Class B operations a month) has no cap
+  of Cloudflare's; the cap is the R2 guard ([operations/r2-guard.md](../operations/r2-guard.md)). These alerts come
+  earlier. `cloudflare-exporter` (`monitoring/cloudflare-exporter/`, token `cglc-r2-metrics`, Account Analytics Read)
+  reads Cloudflare's analytics every minute. `R2StorageNearFreeTier` fires above 8 GB for an hour;
+  `R2ClassAOperationsOverFreeTier` / `R2ClassBOperationsOverFreeTier` when one day (UTC) uses more than a 31st of the
+  month's operations; `R2UsageUnknown` when the exporter reports nothing for an hour; `R2GuardNotRunning` /
+  `R2GuardFailing` when the guard has not run for 30 minutes or throws. Not covered: an exporter that keeps reporting
+  the last value it read (its errors are only in its logs).
 - **Logs for an agent or a terminal:** VictoriaLogs' CLI `vlogscli -datasource.url=https://logs.int.bulbashenko.com/select/logsql/query`
   from a device in the mesh (forward-auth needs a browser session; on a node use the Service
   `vlsingle-vm.monitoring:9428` directly). LogsQL, e.g. `_time:1h kubernetes.pod_namespace:auth error`.
