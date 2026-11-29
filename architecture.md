@@ -94,7 +94,9 @@ The previous clusters failed by running out of memory. Here every layer is stand
 4. **LimitRange** in every app namespace: no pod runs without requests.
 5. **Priorities** (`infrastructure/crds/priority-classes.yaml`). `tier-0` (Traefik, the SMB driver, the descheduler,
    node-exporter, vlagent) is never preempted by an app; `tier-1` (auth, site, Postgres, Stalwart, Headscale) stays;
-   `tier-2` (the default: Nextcloud, controllers) next; `tier-3` (monitoring) goes first. Monitoring's per-node agents
+   `tier-2` (the default: Nextcloud, controllers) next; `tier-3` (monitoring) goes first. CloudNativePG's operator is
+   `tier-1` too: it, not the instances, promotes a replica when the primary's node is lost, and after a node loss
+   `tier-2` does not all fit on the two nodes left. Monitoring's per-node agents
    are `tier-0`: they cannot move to another node, so preempting them left a node without metrics and logs. `tier-0`
    is the highest class of our own, below Kubernetes' system classes, so its pods may swap (point 2). vmsingle and
    vlsingle are `tier-2` for the same reason as the agents: their local-path volumes pin them to one node, so they
@@ -115,7 +117,7 @@ means etcd has no quorum and the cluster waits for one to return: that is the li
 | Control plane | three k3s servers, etcd quorum 2 of 3 | nothing to do |
 | Cluster DNS | k3s's CoreDNS, kept at two replicas (`configs/coredns.yaml`) | nothing to do |
 | Pods of the lost node | moved after 30 s (`default-*-toleration-seconds`) | ~1–1.5 min |
-| Postgres | replica promoted by CloudNativePG; no committed transaction lost | ~30 s |
+| Postgres | replica promoted by CloudNativePG's operator (`tier-1`: it fits on the two nodes left); no committed transaction lost | ~30 s |
 | auth, site | two replicas on different nodes | nothing to do |
 | Stalwart, Headscale, Nextcloud | one replica, nothing on the node | ~1–1.5 min; mail senders retry, the mesh works without Headscale |
 | Monitoring | one instance on a node's disk, on purpose | waits for the node; the dead man's switch reports it |
