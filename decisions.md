@@ -11,9 +11,10 @@ Short records of why things are the way they are. A new decision gets a line her
 | keepalived for the Floating IP | Standard VRRP on the hosts, independent of Kubernetes; the old fip-controller is unmaintained. |
 | No state on nodes | A lost node loses nothing (see architecture.md, "Where data lives"). |
 | Headscale on SQLite + Litestream | Headscale recommends SQLite; Litestream restores it on any node. |
-| Stalwart: metadata in Postgres, mail on the Storage Box | The pod moves freely; mail bodies cost nothing extra and stay out of B2. |
+| Stalwart: metadata in Postgres, mail on the Storage Box | The pod moves freely; mail bodies cost nothing extra and stay out of R2. |
 | Stalwart manages its own mail DNS records and certificate | DKIM rotation, MTA-STS, TLS-RPT and ACME built in. Records that depend on the network (A, MX, SPF, DMARC, CAA) stay in tofu. |
 | Nextcloud's code from the image on every start | No volume on a node and no PHP over the network; `config.php` and files are on the Storage Box. |
+| Backups and Litestream on Cloudflare R2, not Backblaze B2 | B2's free transaction caps are daily and stop every client of the account until midnight (Headscale's restore failed on 2026-11-28); R2's free tier is monthly, with free egress, and an alert before it ends. R2 has no hard cap, so the alerts are the protection. |
 | CloudNativePG with the Barman Cloud plugin | The built-in object-store backup is removed from CloudNativePG 1.32. |
 | Release tags + Renovate instead of commit pins | Readable versions and changelogs; Renovate pins them like any dependency, no own pin tooling. |
 | Big changes as stacked PRs, hotfixes alone | A stack merges at once: one release per feature; a fix ships on its own. |

@@ -9,7 +9,8 @@ Flux brings everything up in order. Later changes go through [delivery.md](../de
   actions, issues, workflows; installed on all repositories). Organization variable `BOT_APP_ID`, secret
   `BOT_PRIVATE_KEY`.
 - Tokens: Hetzner Cloud (read/write), a second one for keepalived; Cloudflare (DNS edit and rulesets on the three
-  zones); Backblaze B2 (bucket and key); Telegram bot and chat; healthchecks.io check.
+  zones); Cloudflare R2 (bucket `cglc-bucket`, an S3 token for it, a read-only analytics token); Telegram bot and
+  chat; healthchecks.io check.
 - **Data of the cluster that runs now.** Rebuilding the nodes and cleaning the Storage Box erases it. Decide first
   what moves over (mail, Nextcloud files, databases) and copy it out.
 
@@ -104,6 +105,6 @@ Flux then applies everything in order (`clusters/prod/layers.yaml`). Watch with 
   Then a release whose smoke test fails → the revert PR merges itself.
 - Each node powered off in turn: the Floating IP moves, Stalwart/Headscale/Nextcloud start elsewhere, Postgres fails
   over ([lost-node.md](lost-node.md)).
-- Postgres restored from B2 into a scratch cluster ([restore.md](restore.md)).
+- Postgres restored from R2 into a scratch cluster ([restore.md](restore.md)).
 - Mail: a message to an outside mailbox passes SPF, DKIM, DMARC; `mail-tester.com` scores 10.
 - `*.int.bulbashenko.com` opens from the mesh and not from the internet. `bulbashenko.dev` and `cglc.eu` redirect.

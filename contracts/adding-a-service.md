@@ -58,7 +58,7 @@ person into a local account.
 2. **Priority:** `tier-1` if visitors or mail depend on it, nothing (tier-2) otherwise, `tier-3` for monitoring.
 3. **State never on a node.** A database: a role and a database in `infrastructure/configs/postgres/` (one line each)
    and the component `components/internal-ca`. Files: a Storage Box sub-account over SMB (see
-   `apps/nextcloud/namespace/storage.yaml`). A SQLite database: Litestream to B2 (see `apps/headscale/`).
+   `apps/nextcloud/namespace/storage.yaml`). A SQLite database: Litestream to R2 (see `apps/headscale/`).
 4. **Secrets** in `*.sops.yaml` next to the manifests (`sops <file>`).
 5. **Routes** on the Gateway `traefik/main`: listener `subdomains` for `<name>.bulbashenko.com`, `int` for admin UIs.
 6. **Our own app** (a repo of cglc-main that releases images): a line in `clusters/prod/pins.env` with its
