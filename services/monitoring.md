@@ -32,11 +32,12 @@ vlsingle: `tier-2`).
 
 Resources shows memory two ways, both out of the node's physical RAM (3.74 GiB on a CX23):
 
-- **Physical:** pods (working set) + k3s (the cgroup `k3s.service`: k3s and containerd, the number kubeReserved is
-  sized by) + system (OS, kernel) + available.
-- **Scheduler:** k3s reserve (`capacity − allocatable`: kubeReserved 1750Mi + eviction 100Mi) + pods' requests (set by
+- **Physical:** pods (working set) + k3s (the cgroup `k3s.service` on the server, `k3s-agent.service` on the agents:
+  k3s and containerd, the number kubeReserved is sized by) + system (OS, kernel) + available.
+- **Scheduler:** k3s reserve (`capacity − allocatable`: kubeReserved, 1750Mi on the server and 275M on the agents, + eviction 100Mi) + pods' requests (set by
   VPA, native sidecars included, completed pods left out) + free for new pods.
 
 The chart's dashboards show memory over 100 % because they divide the whole node's usage, k3s included, by
 allocatable, which already excludes k3s. "Fits after losing a node?" over 100 % is what the alert
-`KubeMemoryOvercommit` reports: when a node dies, the lowest tiers stay Pending.
+`KubeMemoryOvercommit` reports: when a node dies, the lowest tiers stay Pending. It assumes the largest node is the
+one lost, an agent; without the server nothing is rescheduled anyway.

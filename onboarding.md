@@ -11,5 +11,5 @@
 4. **Secrets** (only if they must edit them): add their age public key to `.sops.yaml` in infra and run
    `sops updatekeys` on every `*.sops.*` file ([operations/secrets.md](operations/secrets.md)).
 5. **kubectl** (only if needed): the API (port 6443) is closed to the internet and reachable through the mesh, with
-   a kubeconfig from a node (`/etc/rancher/k3s/k3s.yaml`, with `server: https://100.64.0.1:6443`, a node's tailnet
-   address).
+   a kubeconfig from the server cglc-1 (`/etc/rancher/k3s/k3s.yaml`, with `server: https://100.64.0.1:6443`, its
+   tailnet address).

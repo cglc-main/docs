@@ -34,7 +34,7 @@ Flux brings everything up in order. Later changes go through [delivery.md](../de
 
 ## 3. Nodes, one at a time
 
-For cglc-1, then cglc-2, then cglc-3 ([rebuild-node.md](rebuild-node.md)):
+For cglc-1 (the k3s server), then cglc-2 and cglc-3 (agents) ([rebuild-node.md](rebuild-node.md)):
 
 ```sh
 hcloud server poweroff cglc-N
@@ -103,8 +103,9 @@ Flux then applies everything in order (`clusters/prod/layers.yaml`). Watch with 
 - `flux get all -A`: everything Ready; both smoke Jobs passed; `kubectl cnpg status pg -n data`: WAL archived.
 - Delivery end to end: a `fix:` PR in auth → release → Renovate PR in infra → deploy → commit status and Telegram.
   Then a release whose smoke test fails → the revert PR merges itself.
-- Each node powered off in turn: the Floating IP moves, Stalwart/Headscale/Nextcloud start elsewhere, Postgres fails
-  over ([lost-node.md](lost-node.md)).
+- Each agent powered off in turn: the Floating IP moves, Stalwart/Headscale/Nextcloud start elsewhere, Postgres fails
+  over ([lost-node.md](lost-node.md)). cglc-1 rebooted with a drain (as kured does): the site and the SSO answer
+  while the API is down.
 - Postgres restored from R2 into a scratch cluster ([restore.md](restore.md)).
 - Mail: a message to an outside mailbox passes SPF, DKIM, DMARC; `mail-tester.com` scores 10.
 - `*.int.bulbashenko.com` opens from the mesh and not from the internet. `bulbashenko.dev` and `cglc.eu` redirect.
