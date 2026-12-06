@@ -13,8 +13,8 @@ whoever is listed in `.sops.yaml`) and in the cluster as `flux-system/sops-age`.
   A new key goes into both.
 - **Cloudflare R2:** `cglc-r2-s3` (the S3 key of `cglc-bucket`) is in four places: `tofu/secrets.sops.json` (state and
   etcd), the GitHub secrets `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`, `configs/postgres/backup.sops.yaml` and
-  `apps/headscale/secret.sops.yaml`; the nodes' `/etc/rancher/k3s/config.yaml` too (cloud-init, by hand on running
-  nodes). Its access key is the token's id, the secret the SHA-256 of its value. `cglc-r2-guard`: only in the Worker
+  `apps/headscale/secret.sops.yaml`; the server's (cglc-1) `/etc/rancher/k3s/config.yaml` too (cloud-init, by hand on
+  a running server). Its access key is the token's id, the secret the SHA-256 of its value. `cglc-r2-guard`: only in the Worker
   ([r2-guard.md](r2-guard.md)).
 - Add a person: their age public key to `.sops.yaml`, then `find . -name '*.sops.*' -exec sops updatekeys -y {} \;`.
 - Rotate the age key: new key in `.sops.yaml`, `sops updatekeys` everywhere, new `sops-age` Secret, remove the old key.

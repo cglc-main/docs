@@ -5,11 +5,11 @@ Short records of why things are the way they are. A new decision gets a line her
 | Decision | Why |
 |---|---|
 | Ready-made tools first; own code only where nothing exists | Own scripts and hand-picked numbers are what broke before. The own code left: `revert-pin.yml`, keepalived's one-line hook, Nextcloud's start hook and `prepare`. |
-| k3s, three servers | Survives a lost node with no one acting. One server would save ~1 GB but stop all self-healing when it is lost. |
+| k3s: one server (cglc-1) and two agents, not three servers | Memory: each k3s server took ~1.4 GiB (4.2 of 11.7 GiB, more than all pods), and the pods' requests (~5.3 GiB) did not fit on two nodes, so three servers did not survive a lost node anyway (2026-12-06). An agent's k3s needs ~0.3 GB. The price: a lost agent heals itself, a lost server does not (no API, no failover, part of the traffic fails) until someone brings it back. Embedded etcd stays (one member) for its R2 snapshots and a way back to three servers. Agents join with their own token (`agent-token`), which cannot join a server. |
 | Debian 13 | Lightest current base; kernel with WireGuard and SMB 3 encryption; k3s supports it. |
 | IPv4 only | One Floating IP for everything; no AAAA that could point at a dead node. |
 | keepalived for the Floating IP | Standard VRRP on the hosts, independent of Kubernetes; the old fip-controller is unmaintained. |
-| No state on nodes | A lost node loses nothing (see architecture.md, "Where data lives"). |
+| No state on nodes | A lost agent loses nothing; the server's etcd is in R2 (see architecture.md, "Where data lives"). |
 | Headscale on SQLite + Litestream | Headscale recommends SQLite; Litestream restores it on any node. |
 | Stalwart: metadata in Postgres, mail on the Storage Box | The pod moves freely; mail bodies cost nothing extra and stay out of R2. |
 | Stalwart manages its own mail DNS records and certificate | DKIM rotation, MTA-STS, TLS-RPT and ACME built in. Records that depend on the network (A, MX, SPF, DMARC, CAA) stay in tofu. |
