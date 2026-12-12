@@ -21,13 +21,14 @@ Flux brings everything up in order. Later changes go through [delivery.md](../de
    ([secrets.md](secrets.md)). `tofu/secrets.sops.json` holds OpenTofu's.
 2. Push `docs`, `.github`, `infra`, `auth`, `bulbashenko.com`, each with `.github/CODEOWNERS` (`* @bulbashenko`).
    Rulesets: `scripts/apply-rulesets.sh` in `.github` (`main`: PRs with the required checks and a code owner's
-   approval, squash only; tags `v*` in the apps). In each: auto-merge allowed, Dependabot alerts, secret scanning
-   with push protection, and the Environment `bot` (deployment branches: `main` only) with the secret
-   `BOT_PRIVATE_KEY`. In infra also the Environments `plan` (required reviewer: the owner, self-review allowed) and
+   approval, squash only; tags `v*` in the apps created only by the bot; branches `renovate/**`, `revert/**` written
+   only by the bot). The apps' packages in ghcr: Actions access (write) from their own repository only, inherited
+   access off. In each: auto-merge allowed, Dependabot alerts, secret scanning with push protection, and the
+   Environment `bot` (deployment branches: `main` only) with the secret `BOT_PRIVATE_KEY`. In infra also the Environments `plan` (required reviewer: the owner, self-review allowed) and
    `production` (required reviewer, `main` only), each with the secrets `tofu.yml` reads
    ([secrets.md](secrets.md)). Secrets go into environments only, never on the repository or the organization.
-3. First releases: merge a `feat:` PR (or re-run `release`) in auth and the site → `v1.0.0` and its images. Set
-   `pins.env` to those versions.
+3. First releases: merge a `feat:` PR (or re-run `release`) in auth and the site → `v1.0.0` and its attested
+   images. Set `pins.env` to those versions and their images' digests (`scripts/verify-releases.sh` checks them).
 
 ## 2. Hetzner and Cloudflare
 

@@ -40,8 +40,12 @@ them with `scripts/apply-rulesets.sh`. A change made in GitHub's settings is ove
   push (a new push dismisses it), squash merges, the repository's required checks.
 - **Bypass:** organization owners (their own PRs) and the GitHub App cglc-auto-bot (Renovate's PRs, `revert-pin`
   in infra merge themselves).
-- **Release tags `v*`** in auth and bulbashenko.com: only the release workflow creates them, nobody moves or deletes
-  them (Flux deploys an app from its tag).
+- **Release tags `v*`** in auth and bulbashenko.com: only cglc-auto-bot creates them (the reusable release in the
+  environment `bot`), nobody moves or deletes them (Flux deploys an app from its tag).
+- **Bot branches** `renovate/**` and `revert/**` in every repository: only the bot creates, updates or deletes them,
+  since its PRs merge without review.
+- **Packages** in ghcr: each grants Actions write only to its own repository, no inherited access; people have no
+  write. Infra deploys only digests with the release's attestation ([delivery.md](delivery.md)).
 - How to work: `CONTRIBUTING.md` and the PR template of cglc-main/.github, shared by every repository.
 
 **Actions secrets live only in environments**, never on a repository or the organization. A job gets them only by
@@ -51,7 +55,7 @@ naming the environment, and the environment decides when:
 |---|---|---|---|
 | `plan` | infra | `tofu plan` on a PR (`tofu.yml`): the tofu secrets | the owner approves the run (required reviewer). A PR's plan never starts on its own |
 | `production` | infra | `tofu apply` after the merge (`tofu.yml`): the same secrets | `main` only, and the owner approves |
-| `bot` | all five | the key of cglc-auto-bot (`BOT_PRIVATE_KEY`): Renovate (`.github`), `revert-pin.yml` (infra), the release's `deliver` job (auth, bulbashenko.com), the wiki sync (docs) | `main` only, no approval: these run from `main` by themselves |
+| `bot` | all five | the key of cglc-auto-bot (`BOT_PRIVATE_KEY`): Renovate (`.github`), `revert-pin.yml` (infra), the release (tag and GitHub Release) and its `deliver` job (auth, bulbashenko.com), the wiki sync (docs) | `main` only, no approval: these run from `main` by themselves |
 
 ## Giving access
 

@@ -7,8 +7,8 @@ PR or commit. A revert is cheap; waiting is not.
 
 | What broke it | Undo |
 |---|---|
-| A release of auth or the site | Usually nothing: the smoke Job fails and `revert-pin.yml` reverts the version on its own ([delivery.md](../delivery.md)). If the bad version passed its smoke tests, a PR in infra that sets the line in `clusters/prod/pins.env` back |
-| A merged PR in infra (manifests) | A revert PR: `git revert <sha>` on a new branch, PR titled `revert: ...`. Once the owner approves and it merges, Flux applies it within minutes |
+| A release of auth or the site | Usually nothing: the smoke Job fails and `revert-pin.yml` reverts the version on its own ([delivery.md](../delivery.md)). If the bad version passed its smoke tests, a PR in infra that reverts the release's commit in `clusters/prod/pins.env` (version and digests together) |
+| A merged PR in infra (manifests) | A revert PR: `git revert <sha>` on a new branch (not `revert/...` or `renovate/...`: those names are the bot's), PR titled `revert: ...`. Once the owner approves and it merges, Flux applies it within minutes |
 | A merged PR in infra (`tofu/`, `hosts/`) | The same revert PR; its plan runs after the owner approves `plan`, the apply after the owner approves `production`. Look at the plan: tofu does not undo everything by reverting (a replaced server is not the old one) |
 | Anything else (auth, the site, `.github`, docs) | A revert PR in that repository; for an app, its next release ships the revert |
 

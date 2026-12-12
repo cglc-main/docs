@@ -5,9 +5,11 @@ provides it.
 
 `kustomization.yaml` in [cglc-main/auth](https://github.com/cglc-main/auth) is a Kustomize base, and
 [cglc-main/infra](https://github.com/cglc-main/infra) deploys it into the namespace `auth`
-(`clusters/prod/releases/auth.yaml`). One version, `AUTH_VERSION` in `clusters/prod/pins.env`, sets both:
-- the Flux `GitRepository` on the release tag `vX.Y.Z`;
-- the image tags of `ghcr.io/cglc-main/auth-ui` and `auth-e2e` (`X.Y.Z`).
+(`clusters/prod/releases/auth.yaml`). One version, `AUTH_VERSION` in `clusters/prod/pins.env`, with the digests
+of its images under it (`AUTH_UI_DIGEST`, `AUTH_E2E_DIGEST`), sets both:
+- the Flux `GitRepository` on the release tag `vX.Y.Z` (created only by cglc-auto-bot);
+- the images `ghcr.io/cglc-main/auth-ui` and `auth-e2e` at `X.Y.Z@sha256:…`, each attested as built by this
+  repository's `release.yml` on `main` (infra checks it before deploying).
 
 How a release gets there: [delivery.md](../delivery.md).
 
