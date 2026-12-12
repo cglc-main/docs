@@ -2,7 +2,7 @@
 
 | What | From | How |
 |---|---|---|
-| Postgres (all apps' databases) | R2, `pg/` (WAL + nightly base backups, 14 days) | A new Cluster with `bootstrap.recovery` from the ObjectStore `r2` (point in time optional). Test into a scratch cluster first: copy `configs/postgres/cluster.yaml` as `pg-restore` with `bootstrap: { recovery: { source: pg } }`, `externalClusters: [{ name: pg, plugin: { name: barman-cloud.cloudnative-pg.io, parameters: { barmanObjectName: r2, serverName: pg } } }]`. |
+| Postgres (all apps' databases) | R2, `pg/pg-<major>/` (WAL + nightly base backups, 14 days), one folder per Postgres major: `pg/pg-19/` now; `pg/pg/` holds Postgres 18 up to its upgrade on 2026-12-06 | A new Cluster with `bootstrap.recovery` from the ObjectStore `r2` (point in time optional, within one major). Test into a scratch cluster first: copy `configs/postgres/cluster.yaml` as `pg-restore` with `bootstrap: { recovery: { source: pg } }`, `externalClusters: [{ name: pg, plugin: { name: barman-cloud.cloudnative-pg.io, parameters: { barmanObjectName: r2, serverName: pg-19 } } }]`. |
 | Headscale | R2, `headscale/` (Litestream) | Automatic on every start. A point in time: `litestream restore -timestamp <RFC3339>` in a pod with the same Secret. |
 | Nextcloud files, `config.php` | Storage Box snapshots | Hetzner console → Storage Box → Snapshots, or the read-only `.zfs/snapshot/` in the share. |
 | Mail bodies | Storage Box snapshots (sub-account `stalwart`); metadata with Postgres | Restore both to the same moment. |
