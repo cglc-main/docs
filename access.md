@@ -11,11 +11,25 @@ through pull requests the owner approves.
 | Admin UIs behind forward-auth (logs, Goldilocks, mail admin) and the people admin page | yes | no (403) |
 | Grafana | GrafanaAdmin | Viewer |
 | Flux web UI | administers (reconcile, suspend, resume) | sees everything the role `infra-viewer` lets them see; no actions |
-| Cluster (kubectl) | OIDC, group `oidc:infra-admins` → `cluster-admin`; `k3s.yaml` on cglc-1 is the break-glass ([operations/incident.md](operations/incident.md)) | OIDC, group `oidc:infra-viewers` → ClusterRole `infra-viewer`: get, list and watch on everything except Secrets. Changes only through a PR in infra |
+| Cluster (kubectl) | `cluster-admin` through the SSO; `k3s.yaml` on cglc-1 is the break-glass ([operations/incident.md](operations/incident.md)) | ClusterRole `infra-viewer` through the SSO: reads everything except Secrets. Changes only through a PR in infra |
 | SOPS (secrets in Git) | the age key | none: a PR carries a placeholder, the owner sets the value ([operations/secrets.md](operations/secrets.md)) |
 | GitHub Actions secrets | sets them | none |
 
-The kubeconfig for both: [onboarding.md](onboarding.md), step 5.
+## The cluster
+
+kubectl signs in through the SSO (OIDC, the Hydra client `kubectl`; the kubeconfig: [onboarding.md](onboarding.md),
+step 5). k3s's API server takes the name from the token's `email` and the groups from `groups`, both with the prefix
+`oidc:`, so a person is `oidc:<email>` in `oidc:infra-viewers` or `oidc:infra-admins`. The Flux web UI acts as the
+person with the groups as the token has them, without the prefix. RBAC in infra
+(`clusters/prod/infrastructure/configs/rbac/`):
+
+| Group | ClusterRole | What it can do |
+|---|---|---|
+| `oidc:infra-admins` (kubectl) | `cluster-admin` | everything |
+| `oidc:infra-viewers` (kubectl), `infra-viewers` (Flux web UI) | `infra-viewer` | `get`, `list`, `watch`: everything the built-in `view` aggregates (Flux, cert-manager, VictoriaMetrics included), plus Gateway API, Traefik, CloudNativePG, VPA, the upgrade Plans, the Flux instance, nodes, volumes, CRDs and RBAC objects, and pod logs (`kubectl logs`). No Secrets, no `exec`, no `port-forward`, no changes |
+| `infra-admins` (Flux web UI) | `flux-web-admin` | Flux actions: reconcile, suspend, resume |
+
+`flux-web-user` is not used for viewers: it reads every resource, Secrets included.
 
 ## GitHub
 
