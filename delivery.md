@@ -31,6 +31,9 @@ PR (title: feat: / fix: / ...) ─► test (required) + the owner's approval ─
   and nobody moves or deletes them (tag rulesets): a workflow pushed to another branch cannot cut a release. The
   images are pushed with `GITHUB_TOKEN` (ghcr takes no App token); each package grants Actions write only to its
   own repository, without inherited access.
+- **The reusable workflows' pins.** An app calls `release.yml` and `pr-title.yml` of cglc-main/.github at a commit.
+  Renovate's PR that moves that pin never merges itself (label `shared-workflow`): a new reusable workflow may need
+  new inputs or secrets, so a person updates the caller in the same PR before merging it.
 - **The bot's key** (`BOT_PRIVATE_KEY`) is a secret of the environment `bot`, which runs only from `main`: the
   `deliver` job of the apps' releases, `revert-pin.yml`, Renovate, the docs' wiki sync.
 - **Versions.** `feat:` → minor, `fix:` / `perf:` → patch, `feat!:` or `BREAKING CHANGE:` → major. Other types
