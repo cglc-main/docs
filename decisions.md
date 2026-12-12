@@ -21,6 +21,10 @@ Short records of why things are the way they are. A new decision gets a line her
 | Big changes as stacked PRs, hotfixes alone | A stack merges at once: one release per feature; a fix ships on its own. |
 | Automatic revert of failed deploys | Working alone: a broken release must not wait for a person. |
 | One `docs` repository | One place for people and agents; app repos keep only what is about their code. |
-| Public repositories | Branch protection and environments are free; secrets are only ever in SOPS. |
+| Public repositories | Rulesets and environments are free; secrets are only ever in SOPS and in GitHub Environments. |
+| A group `infra-viewers` instead of giving out `infra-admins` | `infra-admins` was the only infrastructure group and gave everything: the people admin page, every admin UI, GrafanaAdmin, Flux actions. A second person needs to see, not to administer; the apps with their own roles (Grafana, Flux, kubectl) admit the viewers read-only, the UIs behind forward-auth stay admins only. |
+| kubectl through the SSO (OIDC), `k3s.yaml` only as break-glass | `k3s.yaml` is cluster-admin with a certificate that cannot be revoked short of rotating the CA. OIDC gives each person their own name and groups in the API, RBAC by group, and access that ends when the SSO group is removed. The price: kubectl needs the SSO; when it is down, the owner uses `k3s.yaml` on cglc-1 through the mesh. |
+| GitHub Actions secrets only in environments | A repository secret reaches any workflow, including one a PR from a branch changes. An environment's secret reaches only a job that names it, and the environment decides: `plan` waits for the owner, `production` and `bot` run only from `main`. |
+| GitHub rulesets as code in `cglc-main/.github` | Five repositories with the same rules (code-owner review, squash, protected `v*` tags) and their own checks: one reviewed file instead of hand edits in five settings pages; the script shows the diff before it applies. |
 | No staging in the cluster | Memory; tests and the smoke suite cover what staging did. |
 | Monitoring not highly available | Memory; a dead man's switch reports when it is gone. |

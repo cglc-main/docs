@@ -24,6 +24,7 @@ PAGE_MAP = {
     "delivery.md":                      "Delivery",
     "security.md":                      "Security",
     "onboarding.md":                    "Onboarding",
+    "access.md":                        "Access",
     "contracts/auth.md":                "Contract:-Auth",
     "contracts/site.md":                "Contract:-Site",
     "contracts/adding-a-service.md":    "Adding-a-Service",
@@ -39,6 +40,8 @@ PAGE_MAP = {
     "operations/secrets.md":            "Runbook:-Secrets",
     "operations/storage-box.md":        "Runbook:-Storage-Box",
     "operations/initial-release.md":    "Runbook:-Initial-Release",
+    "operations/incident.md":           "Runbook:-Incident",
+    "operations/r2-guard.md":           "Runbook:-R2-Guard",
 }
 
 LINK_MAP: dict[str, str] = {}
@@ -54,6 +57,7 @@ SIDEBAR = """\
 - [[Delivery]]
 - [[Security]]
 - [[Onboarding]]
+- [[Access]]
 
 ### 📋 Contracts
 - [[Contract: Auth|Contract:-Auth]]
@@ -69,12 +73,14 @@ SIDEBAR = """\
 - [[Monitoring|Service:-Monitoring]]
 
 ### 🔧 Runbooks
+- [[Something Broke|Runbook:-Incident]]
 - [[Initial Release|Runbook:-Initial-Release]]
 - [[Rebuild Node|Runbook:-Rebuild-Node]]
 - [[Lost Node|Runbook:-Lost-Node]]
 - [[Restore|Runbook:-Restore]]
 - [[Secrets|Runbook:-Secrets]]
 - [[Storage Box|Runbook:-Storage-Box]]
+- [[R2 Guard|Runbook:-R2-Guard]]
 """
 
 FOOTER = """\

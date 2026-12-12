@@ -27,7 +27,9 @@ flowchart TB
   `*.int.bulbashenko.com`. Mail ports pass through to Stalwart with PROXY protocol. IPv4 only.
 - **Admin UIs** live on `*.int.bulbashenko.com`, which resolves to the nodes' tailnet addresses (100.64.0.1–3):
   only devices in the mesh (Headscale) reach them, and Oathkeeper's forward-auth checks the group `infra-admins`
-  for UIs without a login of their own.
+  for UIs without a login of their own. Grafana and the Flux web UI sign in through the SSO and also admit
+  `infra-viewers`, read-only; so does kubectl (OIDC, the API on `100.64.0.1:6443`). Who gets what:
+  [access.md](access.md).
 - **Sign-in** for everything is the SSO at `auth.bulbashenko.com` ([services/auth.md](services/auth.md)).
 
 ## Where data lives

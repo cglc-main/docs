@@ -6,19 +6,25 @@ everything else.
 ## An app (auth, the site)
 
 ```
-PR (title: feat: / fix: / ...) ─► test (required) ─► merge (squash)
-  └► release.yml: semantic-release ─► tag vX.Y.Z + GitHub Release with the changelog
+PR (title: feat: / fix: / ...) ─► test (required) + the owner's approval ─► merge (squash)
+  └► release.yml (main only): semantic-release ─► tag vX.Y.Z + GitHub Release with the changelog
        └► images :X.Y.Z, each scanned by Trivy before it is pushed (a critical vulnerability with a fix stops here)
-            └► Renovate (dispatched at once) ─► PR in infra: one line in clusters/prod/pins.env
+            └► deliver (environment bot) dispatches Renovate at once ─► PR in infra: one line in clusters/prod/pins.env
                  └► validate (required) ─► merges itself
                       └► Flux: GitRepository at vX.Y.Z, the base with the images of X.Y.Z, rollout
                            └► smoke Job against production
                                 ├► passes: commit status on the app's commit, message in Telegram
                                 └► fails (or the rollout never becomes ready):
-                                     revert-pin.yml reverts the pins.env commit (PR, merges itself),
+                                     revert-pin.yml (environment bot) reverts the pins.env commit (PR, merges itself),
                                      the previous version comes back, alert in Telegram
 ```
 
+- **Who merges.** Every PR needs a code owner's approval (the owner, `.github/CODEOWNERS`) after its last push; the
+  owner merges their own through the rulesets' bypass, and cglc-auto-bot's PRs (Renovate, reverts) merge themselves
+  through the bot's bypass ([access.md](access.md)). Release tags `v*` are created only by `release.yml` and never
+  move.
+- **The bot's key** (`BOT_PRIVATE_KEY`) is a secret of the environment `bot`, which runs only from `main`: the
+  `deliver` job of the apps' releases, `revert-pin.yml`, Renovate, the docs' wiki sync.
 - **Versions.** `feat:` → minor, `fix:` / `perf:` → patch, `feat!:` or `BREAKING CHANGE:` → major. Other types
   (`chore:`, `docs:`, `test:`, `ci:`) make no release. The PR title is the commit (squash merges), and `pr-title`
   checks it.
@@ -49,14 +55,17 @@ PR (title: feat: / fix: / ...) ─► test (required) ─► merge (squash)
   every 3 hours, is only a fallback). An app release dispatches it at once. Runs and logs: the Actions tab of `.github`.
 - Flux applies `main` (layers in `clusters/prod/layers.yaml`: CRDs → controllers → configs → monitoring and apps →
   releases). Failures reach Telegram.
-- **OpenTofu** (`tofu/`, `hosts/`): a PR gets the plan as a comment; after the merge, the apply waits for a person's
-  approval in the GitHub Environment `production`.
+- **OpenTofu** (`tofu/`, `hosts/`): a PR's plan waits for the owner's approval in the GitHub Environment `plan`
+  (the plan needs the tofu secrets, so no PR gets them unseen), then comes as a comment; after the merge, the apply
+  waits for the owner's approval in `production` (`main` only). `revert-pin.yml` runs in the environment `bot`.
 
 ## What only a person does
 
+- Approve and merge other people's PRs (every repository; [access.md](access.md)).
 - Merge the major updates the checks cannot prove (listed in [security.md](security.md)).
-- Approve `tofu apply`.
+- Approve `tofu plan` on a PR (Environment `plan`) and `tofu apply` (Environment `production`).
 - Change secrets (`sops`, [operations/secrets.md](operations/secrets.md)).
 - Restore from backups, delete data.
-- Manage people and groups (`users.int.bulbashenko.com`).
+- Manage people and groups (`users.int.bulbashenko.com`), and GitHub's settings, rulesets and environments.
+- Suspend or resume Flux ([operations/incident.md](operations/incident.md)).
 - The steps of [operations/initial-release.md](operations/initial-release.md) that cannot be automated.

@@ -31,7 +31,7 @@ How a release gets there: [delivery.md](../delivery.md).
 | `KRATOS_SECRETS_CIPHER` | Exactly 32 characters (`openssl rand -hex 16`), encrypts credential data at rest |
 | `HYDRA_SECRETS_SYSTEM`, `HYDRA_SECRETS_COOKIE`, `HYDRA_SECRETS_PAGINATION` | Random, 32+ characters |
 | `SMTP_CONNECTION_URI`, `SMTP_SENDER` | The mail account recovery codes come from, e.g. `smtps://noreply%40bulbashenko.com:<url-encoded password>@mail.bulbashenko.com:465/` |
-| `OIDC_{SITE,HEADSCALE,FLUXWEB,GRAFANA,NEXTCLOUD,MAS}_CLIENT_SECRET` | `scripts/new-client-secret.sh`; the app gets the same value |
+| `OIDC_{SITE,HEADSCALE,FLUXWEB,GRAFANA,NEXTCLOUD,MAS}_CLIENT_SECRET` | `scripts/new-client-secret.sh`; the app gets the same value. The public client `kubectl` has none |
 
 **What each deploy runs:**
 - Kratos, Hydra and Keto run their database migrations as init containers.

@@ -10,7 +10,9 @@ points here).
 | [decisions.md](decisions.md) | Why it is built this way |
 | [delivery.md](delivery.md) | From a commit to production: releases, Renovate, deploys, automatic revert |
 | [security.md](security.md) | What updates itself, what waits for a person |
-| [onboarding.md](onboarding.md) | Inviting someone: accounts, the mesh, keys |
+| [onboarding.md](onboarding.md) | Inviting someone: accounts, the mesh, kubectl |
+| [access.md](access.md) | Who can do what (owner, developer), GitHub environments, offboarding |
+| [operations/incident.md](operations/incident.md) | Something broke: revert, who stops Flux, where to look, break-glass |
 
 | Contracts (what an app needs from the cluster) | |
 |---|---|
@@ -33,7 +35,7 @@ points here).
 | Repository | What it holds |
 |---|---|
 | [infra](https://github.com/cglc-main/infra) | OpenTofu (`tofu/`, `hosts/`), Flux (`clusters/prod/`, `components/`) and the R2 guard (`cloudflare/r2-guard/`) |
-| [.github](https://github.com/cglc-main/.github) | Renovate policy, reusable workflows (release, PR titles), the Renovate runner |
+| [.github](https://github.com/cglc-main/.github) | Renovate policy, reusable workflows (release, PR titles), the Renovate runner, rulesets as code, `CONTRIBUTING.md` and the PR template for every repository |
 | [auth](https://github.com/cglc-main/auth) | Single sign-on (Ory) |
 | [bulbashenko.com](https://github.com/cglc-main/bulbashenko.com) | The site |
 | docs | This |
