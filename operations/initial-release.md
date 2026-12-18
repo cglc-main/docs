@@ -6,8 +6,9 @@ Flux brings everything up in order. Later changes go through [delivery.md](../de
 ## 0. Before (the owner)
 
 - The GitHub organization `cglc-main` and the GitHub App `cglc-auto-bot` (permissions: contents, pull requests, statuses,
-  actions, issues, workflows; installed on all repositories). Organization variable `BOT_APP_ID`, secret
-  `BOT_PRIVATE_KEY`.
+  actions, issues, workflows; installed on all repositories). Organization variable `BOT_APP_ID`; the App's private
+  key goes into the Environments `bot` in step 1. Organization settings: 2FA required, members cannot create repositories; the
+  team `devs` ([access.md](../access.md)).
 - Tokens: Hetzner Cloud (read/write), a second one for keepalived; Cloudflare (DNS edit and rulesets on the three
   zones); Cloudflare R2 (bucket `cglc-bucket`, an S3 token for it, a read-only analytics token); Telegram bot and
   chat; healthchecks.io check.
@@ -18,11 +19,16 @@ Flux brings everything up in order. Later changes go through [delivery.md](../de
 
 1. Fill the secrets: every `@@NAME@@` in infra (`grep -rn '@@' infra`), then `sops -e -i` each `*.sops.*` file
    ([secrets.md](secrets.md)). `tofu/secrets.sops.json` holds OpenTofu's.
-2. Push `docs`, `.github`, `infra`, `auth`, `bulbashenko.com`. In each: branch protection on `main` (required checks,
-   squash only, auto-merge allowed), Dependabot alerts, secret scanning with push protection. In infra: the
-   Environment `production` with a required reviewer, and the secrets `tofu.yml` reads.
-3. First releases: merge a `feat:` PR (or re-run `release`) in auth and the site → `v1.0.0` and its images. Set
-   `pins.env` to those versions.
+2. Push `docs`, `.github`, `infra`, `auth`, `bulbashenko.com`, each with `.github/CODEOWNERS` (`* @bulbashenko`).
+   Rulesets: `scripts/apply-rulesets.sh` in `.github` (`main`: PRs with the required checks and a code owner's
+   approval, squash only; tags `v*` in the apps created only by the bot; branches `renovate/**`, `revert/**` written
+   only by the bot). The apps' packages in ghcr: Actions access (write) from their own repository only, inherited
+   access off. In each: auto-merge allowed, Dependabot alerts, secret scanning with push protection, and the
+   Environment `bot` (deployment branches: `main` only) with the secret `BOT_PRIVATE_KEY`. In infra also the Environments `plan` (required reviewer: the owner, self-review allowed) and
+   `production` (required reviewer, `main` only), each with the secrets `tofu.yml` reads
+   ([secrets.md](secrets.md)). Secrets go into environments only, never on the repository or the organization.
+3. First releases: merge a `feat:` PR (or re-run `release`) in auth and the site → `v1.0.0` and its attested
+   images. Set `pins.env` to those versions and their images' digests (`scripts/verify-releases.sh` checks them).
 
 ## 2. Hetzner and Cloudflare
 
@@ -94,9 +100,10 @@ Flux then applies everything in order (`clusters/prod/layers.yaml`). Watch with 
    ([contracts/auth.md](../contracts/auth.md)). Use an email outside the cluster: recovery must work while the SSO
    or the mail server is down.
 3. **Your device and SSH.** `tailscale up --login-server https://hs.bulbashenko.com` (signs in through the SSO).
-   Check `ssh root@100.64.0.1` and point the kubeconfig at the mesh (`server: https://100.64.0.1:6443`, no tunnel).
-   Then set the repository variable `SSH_FROM_MESH_ONLY=true` in infra and run `tofu.yml`: SSH closes to the
-   internet.
+   Check `ssh root@100.64.0.1`, then switch kubectl to the SSO kubeconfig ([onboarding.md](../onboarding.md), step 5)
+   and delete the copy of `k3s.yaml`: from now on it is only the break-glass on cglc-1
+   ([incident.md](incident.md)). Then set the repository variable `SSH_FROM_MESH_ONLY=true` in infra and run
+   `tofu.yml`: SSH closes to the internet.
 
 ## 6. Checks
 

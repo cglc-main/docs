@@ -11,7 +11,7 @@ Kubernetes base in `deploy/`; infra decides which version runs (`BULBASHENKO_COM
 | --- | --- |
 | App | Deployment `site` in the namespace `bulbashenko-com` (`deploy/site.yaml`). Next.js standalone on port 3000, 2 replicas on different nodes (PriorityClass `tier-1`), read-only root filesystem |
 | Public traffic | Gateway `traefik/main` (TLS) → HTTPRoute `site` (`deploy/routes.yaml`). `www.` redirects to the apex |
-| Images | `ghcr.io/cglc-main/bulbashenko.com`, `-migrate`, `-e2e`, all tagged with the release version `X.Y.Z`, built by `.github/workflows/release.yml` after `test` passes on `main`. The packages are public, so the cluster pulls them without credentials |
+| Images | `ghcr.io/cglc-main/bulbashenko.com`, `-migrate`, `-e2e`, all tagged with the release version `X.Y.Z`, built by `.github/workflows/release.yml` after `test` passes on `main`, each with a build provenance attestation. infra deploys them by digest (`BULBASHENKO_COM_*_DIGEST` in `pins.env`) after checking the attestation; the tag `vX.Y.Z` is created only by cglc-auto-bot. The packages are public, so the cluster pulls them without credentials |
 | Database | CloudNativePG cluster `pg` in the namespace `data`: one database and role for the site. Backups are infra's |
 | Media | Nextcloud Team folder `Site` (`Gallery/`, `Files/`), read by the app as the read-only user `site` over WebDAV. Served to visitors by the app itself at `/m/…`. See [Media](#media) |
 | Admin sign-in | Ory Hydra at `https://auth.bulbashenko.com`, client `bulbashenko-site` (defined in [cglc-main/auth](https://github.com/cglc-main/auth), group `site-admins`) |
