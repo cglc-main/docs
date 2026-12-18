@@ -66,7 +66,8 @@ PR (title: feat: / fix: / ...) ─► test (required) + the owner's approval ─
 ## The platform (infra)
 
 - Every PR runs `validate`: every Kustomization builds and validates (kubeconform with CRD schemas), every secret is
-  encrypted, OpenTofu formats and validates, workflows lint.
+  encrypted, OpenTofu formats and validates, `hosts/cloud-init.yaml` renders and every `*-arg` item of the k3s
+  `config.yaml` it writes is a string (`scripts/check-cloud-init.sh`), workflows lint.
 - Renovate keeps charts, images (by digest), Actions, OpenTofu providers and k3s current: minor and patch updates
   merge themselves after `validate`; majors of what runs in the cluster wait for a person, our apps' releases and
   Actions do not ([security.md](security.md)). A chart update waits 2 hours after its release: Flux reads chart
